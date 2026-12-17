@@ -1,0 +1,33 @@
+@model List<string>
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="acceso">
+    <div class="acceso-panel">
+        <div class="acceso-mosaico" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <p>Películas, series y temporadas en un solo lugar.</p>
+    </div>
+
+    <div class="acceso-opciones">
+        <h1>Iniciar sesión</h1>
+        <p class="text-secondary">Elige una cuenta para entrar al catálogo.</p>
+        @if (ViewBag.Error)
+        {
+            <div class="alert alert-danger" role="alert">No se pudo iniciar sesión. Inténtalo de nuevo.</div>
+        }
+        @foreach (var proveedor in Model)
+        {
+            <a class="acceso-boton" asp-action="Entrar" asp-route-proveedor="@proveedor" asp-route-returnUrl="@ViewBag.ReturnUrl">
+                <span>Continuar con <strong>@proveedor</strong></span>
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l5 5-5 5" /></svg>
+            </a>
+        }
+        @if (Model.Count == 0)
+        {
+            <p>No hay ningún proveedor configurado. Agrega las claves en el archivo <code>.env</code> y reinicia la aplicación.</p>
+        }
+    </div>
+</div>

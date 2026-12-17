@@ -1,0 +1,46 @@
+@model NetflixApp.Models.Movie
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<h1>@Model.Title</h1>
+
+<dl class="row ficha">
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.OriginalTitle)</dt>
+    <dd class="col-sm-8">@(Model.OriginalTitle?.ToString() ?? "—")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ReleaseDate)</dt>
+    <dd class="col-sm-8">@(Model.ReleaseDate?.ToString("dd/MM/yyyy") ?? "—")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Runtime)</dt>
+    <dd class="col-sm-8">@(Model.Runtime?.ToString() ?? "—")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Locale)</dt>
+    <dd class="col-sm-8">@(Model.Locale?.ToString() ?? "—")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.AvailableGlobally)</dt>
+    <dd class="col-sm-8">@(Model.AvailableGlobally switch { true => "Sí", false => "No", _ => "—" })</dd>
+</dl>
+
+@if (User.EsAdministrador())
+{
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-suave">Editar</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Eliminar</a>
+}
+<a asp-action="Index" class="btn btn-link">Volver a películas</a>
+
+@{
+    var semestres = Model.ViewSummaries.Where(v => v.Duration == "SEMI_ANNUALLY").ToList();
+    var semanas = Model.ViewSummaries.Where(v => v.Duration == "WEEKLY").ToList();
+}
+@if (Model.ViewSummaries.Any())
+{
+    <h2 class="h4 mt-5">Visualizaciones</h2>
+    <div class="cifras">
+        @if (semestres.Any())
+        {
+            <div><strong>@semestres.Sum(v => (long)v.HoursViewed).ToString("N0")</strong><span>horas vistas (informes semestrales)</span></div>
+        }
+        @if (semanas.Any())
+        {
+            <div><strong>@(semanas.Max(v => v.CumulativeWeeksInTop10) ?? 0)</strong><span>semanas en el Top 10</span></div>
+            <div><strong>#@semanas.Min(v => v.ViewRank)</strong><span>mejor puesto semanal</span></div>
+        }
+    </div>
+}

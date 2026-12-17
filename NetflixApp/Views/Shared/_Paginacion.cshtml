@@ -1,0 +1,15 @@
+@{
+    int pagina = ViewBag.Pagina;
+    int total = ViewBag.TotalPaginas;
+}
+<nav class="d-flex justify-content-center align-items-center gap-3" aria-label="Paginación">
+    @if (pagina > 1)
+    {
+        <a asp-action="Index" asp-route-buscar="@ViewBag.Buscar" asp-route-pagina="@(pagina - 1)" class="btn btn-sm btn-suave">Anterior</a>
+    }
+    <span>Página @pagina de @total</span>
+    @if (pagina < total)
+    {
+        <a asp-action="Index" asp-route-buscar="@ViewBag.Buscar" asp-route-pagina="@(pagina + 1)" class="btn btn-sm btn-suave">Siguiente</a>
+    }
+</nav>

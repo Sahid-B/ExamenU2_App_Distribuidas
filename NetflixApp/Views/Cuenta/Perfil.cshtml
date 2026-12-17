@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "Mi cuenta";
+    var proveedor = User.FindFirst(Proveedores.Claim)?.Value;
+    var permisos = User.FindAll(Permisos.Claim).Select(c => c.Value).ToList();
+}
+
+<h1>Mi cuenta</h1>
+<dl class="row ficha">
+    <dt class="col-sm-4">Nombre</dt><dd class="col-sm-8">@User.Identity?.Name</dd>
+    <dt class="col-sm-4">Correo</dt><dd class="col-sm-8">@(User.FindFirst("email")?.Value ?? "—")</dd>
+    <dt class="col-sm-4">Proveedor</dt><dd class="col-sm-8">@proveedor</dd>
+    <dt class="col-sm-4">Tipo de acceso</dt><dd class="col-sm-8">@(User.EsAdministrador() ? "Administrador" : "Consulta")</dd>
+    <dt class="col-sm-4">Permisos</dt><dd class="col-sm-8">@(permisos.Count > 0 ? string.Join(", ", permisos) : "—")</dd>
+</dl>
+
+@if (ViewBag.MostrarToken)
+{
+    <button type="button" class="btn btn-suave" id="copiar" data-url="@Url.Action("Token")">Copiar mi token para Postman</button>
+    <a asp-action="Pruebas" class="btn btn-principal">Probar la API con mi JWT</a>
+    <a asp-controller="Diagnostico" asp-action="Index" class="btn btn-suave">Probar errores</a>
+    <span id="aviso" role="status" class="ms-2"></span>
+    <p class="text-secondary mt-2">Disponible solo en desarrollo. No lo compartas ni lo muestres en capturas.</p>
+}
+
+@section Scripts {
+    <script>
+        document.getElementById('copiar')?.addEventListener('click', async function () {
+            const aviso = document.getElementById('aviso');
+            try {
+                const respuesta = await fetch(this.dataset.url);
+                if (!respuesta.ok || respuesta.redirected) throw new Error();
+                await navigator.clipboard.writeText(await respuesta.text());
+                aviso.textContent = 'Token copiado.';
+            } catch {
+                aviso.textContent = 'No se pudo copiar. Vuelve a iniciar sesión.';
+            }
+        });
+    </script>
+}

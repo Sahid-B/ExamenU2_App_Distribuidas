@@ -1,0 +1,68 @@
+@{
+    ViewData["Title"] = "Pruebas de errores";
+}
+
+<h1>Pruebas de errores</h1>
+<p>Cada fila provoca un error distinto en la API y muestra lo que recibe el cliente.</p>
+<button type="button" class="btn btn-principal" id="ejecutar">Ejecutar pruebas</button>
+
+<div class="table-responsive mt-3">
+    <table class="table align-middle">
+        <thead><tr><th>Situación</th><th>Solicitud</th><th>Código</th><th>Título</th><th>Detalle</th></tr></thead>
+        <tbody id="resultados"></tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        const admin = @(User.EsAdministrador() ? "true" : "false");
+        const tabla = document.getElementById('resultados');
+        let jwt;
+
+        async function probar(caso, metodo, ruta, cuerpo, token = jwt) {
+            const respuesta = await fetch(ruta, {
+                method: metodo, credentials: 'omit',
+                headers: {
+                    ...(token && { Authorization: `Bearer ${token}` }),
+                    ...(cuerpo && { 'Content-Type': 'application/json' })
+                },
+                body: cuerpo && JSON.stringify(cuerpo)
+            });
+            const error = await respuesta.json();
+            const detalle = error.detail ?? Object.values(error.errors ?? {}).flat().join(' ');
+
+            const fila = tabla.insertRow();
+            [caso, `${metodo} ${ruta}`, respuesta.status, error.title, detalle]
+                .forEach(valor => fila.insertCell().textContent = valor);
+        }
+
+        document.getElementById('ejecutar').addEventListener('click', async function () {
+            this.disabled = true;
+            tabla.replaceChildren();
+            try {
+                const sesion = await fetch('@Url.Action("Token", "Cuenta")');
+                if (!sesion.ok || sesion.redirected) throw new Error('La sesión caducó. Vuelve a iniciar sesión.');
+                jwt = await sesion.text();
+
+                await probar('Sin autenticación', 'GET', '/api/peliculas', undefined, null);
+                await probar('Recurso inexistente', 'GET', '/api/peliculas/999999999');
+
+                if (admin) {
+                    const series = await fetch('/api/series', { headers: { Authorization: `Bearer ${jwt}` } });
+                    const repetida = (await series.json()).elementos[0].title;
+
+                    await probar('Validación de entrada', 'POST', '/api/peliculas', { title: '', runtime: -5 });
+                    await probar('Validación en el servicio', 'POST', '/api/peliculas', { title: 'Dato\u0000inválido' });
+                    await probar('Título repetido', 'POST', '/api/series', { title: repetida });
+                } else {
+                    await probar('Sin permiso', 'POST', '/api/peliculas', { title: 'Prueba' });
+                }
+
+                await probar('Fallo interno', 'GET', '/api/fallo');
+            } catch (error) {
+                tabla.insertRow().insertCell().textContent = error.message;
+            }
+            this.disabled = false;
+        });
+    </script>
+}

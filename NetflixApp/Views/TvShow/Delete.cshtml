@@ -1,0 +1,13 @@
+@model NetflixApp.Models.TvShow
+@{
+    ViewData["Title"] = "Eliminar serie";
+}
+
+<h1>¿Eliminar "@Model.Title"?</h1>
+<p>Dejará de aparecer en el catálogo. Sus @Model.Seasons.Count temporadas también dejarán de mostrarse.</p>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Cancelar</a>
+</form>

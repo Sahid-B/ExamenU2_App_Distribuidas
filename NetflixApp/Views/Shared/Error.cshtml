@@ -1,0 +1,9 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = Model.Titulo;
+}
+
+<h1>@Model.Titulo</h1>
+<p>@Model.Detalle</p>
+<p class="text-secondary">Error @Model.Codigo. Código de seguimiento: @Model.RequestId</p>
+<a asp-controller="Home" asp-action="Index" class="btn btn-principal">Volver al inicio</a>

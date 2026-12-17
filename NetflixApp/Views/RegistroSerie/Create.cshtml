@@ -1,0 +1,51 @@
+@model RegistroSerieEntrada
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Entorno
+@{
+    ViewData["Title"] = "Nueva serie con temporada";
+}
+
+<h1>Nueva serie con su primera temporada</h1>
+<p>Los dos registros se guardan en una sola transacción: se confirman juntos o no se guarda ninguno.</p>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger" role="alert">
+        <strong>ROLLBACK: no se guardó nada.</strong> @ViewBag.Error
+    </div>
+}
+
+<form asp-action="Create" class="formulario">
+    <div class="mb-3">
+        <label asp-for="TituloSerie" class="form-label"></label>
+        <input asp-for="TituloSerie" class="form-control" />
+        <span asp-validation-for="TituloSerie" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="TituloTemporada" class="form-label"></label>
+        <input asp-for="TituloTemporada" class="form-control" />
+        <span asp-validation-for="TituloTemporada" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="FechaEstreno" class="form-label"></label>
+        <input asp-for="FechaEstreno" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <span asp-validation-for="FechaEstreno" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Duracion" class="form-label"></label>
+        <input asp-for="Duracion" type="number" min="0" class="form-control" />
+        <span asp-validation-for="Duracion" class="text-danger"></span>
+    </div>
+    @if (Entorno.IsDevelopment())
+    {
+        <div class="form-check mb-3">
+            <input asp-for="ProvocarFallo" class="form-check-input" />
+            <label asp-for="ProvocarFallo" class="form-check-label"></label>
+        </div>
+    }
+    <button type="submit" class="btn btn-principal">Guardar serie y temporada</button>
+    <a asp-controller="TvShow" asp-action="Index" class="btn btn-link">Cancelar</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

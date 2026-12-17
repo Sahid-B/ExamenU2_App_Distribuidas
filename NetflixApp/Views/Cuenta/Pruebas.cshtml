@@ -1,0 +1,74 @@
+@{
+    ViewData["Title"] = "Pruebas de la API";
+}
+
+<h1>Pruebas de la API con JWT</h1>
+<p>Usuario: <strong>@User.FindFirst("email")?.Value</strong>. Acceso: <strong>@(User.EsAdministrador() ? "Administrador" : "Consulta")</strong>.</p>
+<button type="button" class="btn btn-principal" id="ejecutar">Ejecutar pruebas</button>
+
+<div class="table-responsive mt-3">
+    <table class="table align-middle">
+        <thead><tr><th>Situación</th><th>Solicitud</th><th>Código</th><th>Respuesta</th></tr></thead>
+        <tbody id="resultados"></tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        const admin = @(User.EsAdministrador() ? "true" : "false");
+        const tabla = document.getElementById('resultados');
+
+        // Envia la solicitud y anota lo que respondio el servidor
+        async function probar(caso, metodo, ruta, token, cuerpo) {
+            const cabeceras = {};
+            if (token) cabeceras.Authorization = `Bearer ${token}`;
+            if (cuerpo) cabeceras['Content-Type'] = 'application/json';
+
+            const respuesta = await fetch(ruta, {
+                method: metodo, headers: cabeceras, credentials: 'omit',
+                body: cuerpo ? JSON.stringify(cuerpo) : undefined
+            });
+            const texto = await respuesta.text();
+
+            const fila = tabla.insertRow();
+            [caso, `${metodo} ${ruta}`, respuesta.status,
+             texto.length > 130 ? texto.slice(0, 130) + '…' : texto || '(sin contenido)']
+                .forEach(valor => fila.insertCell().textContent = valor);
+
+            return respuesta.status === 201 ? JSON.parse(texto).id : null;
+        }
+
+        document.getElementById('ejecutar').addEventListener('click', async function () {
+            this.disabled = true;
+            tabla.replaceChildren();
+            try {
+                const sesion = await fetch('@Url.Action("Token")');
+                if (!sesion.ok || sesion.redirected) throw new Error('La sesión caducó. Vuelve a iniciar sesión.');
+                const jwt = await sesion.text();
+
+                // Mismo JWT con otro contenido: la firma deja de coincidir
+                const partes = jwt.split('.');
+                const alterado = [partes[0], btoa('{"sub":"intruso","permissions":["manage:content"]}').replace(/=+$/, ''), partes[2]].join('.');
+
+                const api = '/api/peliculas';
+                const pelicula = { title: 'Película de prueba JWT', runtime: 100, locale: 'es' };
+
+                await probar('1. JWT válido', 'GET', `${api}?buscar=love`, jwt);
+                await probar('2. Sin credenciales', 'GET', api);
+                await probar('3. JWT inválido (alterado)', 'GET', api, alterado);
+
+                if (!admin) {
+                    await probar('4. Sin permiso de administrar', 'POST', api, jwt, pelicula);
+                } else {
+                    const id = await probar('5. Crear con permiso', 'POST', api, jwt, pelicula);
+                    await probar('6. Editar con permiso', 'PUT', `${api}/${id}`, jwt, { ...pelicula, title: 'Película editada JWT' });
+                    await probar('7. Eliminar con permiso', 'DELETE', `${api}/${id}`, jwt);
+                    await probar('8. Consultar lo eliminado', 'GET', `${api}/${id}`, jwt);
+                }
+            } catch (error) {
+                tabla.insertRow().insertCell().textContent = error.message;
+            }
+            this.disabled = false;
+        });
+    </script>
+}

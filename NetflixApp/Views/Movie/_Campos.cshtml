@@ -1,0 +1,35 @@
+@model NetflixApp.Models.Movie
+
+<div class="mb-3">
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="OriginalTitle" class="form-label"></label>
+    <input asp-for="OriginalTitle" class="form-control" />
+    <span asp-validation-for="OriginalTitle" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ReleaseDate" class="form-label"></label>
+    <input asp-for="ReleaseDate" class="form-control" type="date" asp-format="{0:yyyy-MM-dd}" />
+    <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Runtime" class="form-label"></label>
+    <input asp-for="Runtime" class="form-control" type="number" min="0" />
+    <span asp-validation-for="Runtime" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Locale" class="form-label"></label>
+    <input asp-for="Locale" class="form-control" placeholder="es, en..." />
+    <span asp-validation-for="Locale" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="AvailableGlobally" class="form-label"></label>
+    <select asp-for="AvailableGlobally" class="form-select">
+        <option value="">Sin especificar</option>
+        <option value="True">Sí</option>
+        <option value="False">No</option>
+    </select>
+</div>

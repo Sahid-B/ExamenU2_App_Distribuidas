@@ -1,0 +1,55 @@
+@model NetflixApp.Models.TvShow
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<h1>@Model.Title</h1>
+
+<dl class="row ficha">
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.OriginalTitle)</dt>
+    <dd class="col-sm-8">@(Model.OriginalTitle?.ToString() ?? "—")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ReleaseDate)</dt>
+    <dd class="col-sm-8">@(Model.ReleaseDate?.ToString("dd/MM/yyyy") ?? "—")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Locale)</dt>
+    <dd class="col-sm-8">@(Model.Locale?.ToString() ?? "—")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.AvailableGlobally)</dt>
+    <dd class="col-sm-8">@(Model.AvailableGlobally switch { true => "Sí", false => "No", _ => "—" })</dd>
+</dl>
+
+@if (User.EsAdministrador())
+{
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-suave">Editar</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Eliminar</a>
+}
+<a asp-action="Index" class="btn btn-link">Volver a series</a>
+
+<div class="d-flex justify-content-between align-items-center mt-5 mb-3">
+    <h2 class="h4 m-0">Temporadas (@Model.Seasons.Count)</h2>
+    @if (User.EsAdministrador())
+    {
+        <a asp-controller="Season" asp-action="Create" asp-route-tvShowId="@Model.Id" class="btn btn-sm btn-suave">Agregar temporada</a>
+    }
+</div>
+@if (Model.Seasons.Any())
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>N.º</th><th>Título</th><th>Estreno</th><th>Minutos</th></tr></thead>
+            <tbody>
+            @foreach (var s in Model.Seasons)
+            {
+                <tr>
+                    <td>@s.SeasonNumber</td>
+                    <td><a asp-controller="Season" asp-action="Details" asp-route-id="@s.Id">@s.Title</a></td>
+                    <td>@s.ReleaseDate?.ToString("dd/MM/yyyy")</td>
+                    <td>@s.Runtime</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p class="text-secondary">Esta serie todavía no tiene temporadas.</p>
+}

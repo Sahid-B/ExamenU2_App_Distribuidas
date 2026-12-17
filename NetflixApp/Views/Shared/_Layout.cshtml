@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - NetflixApp</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/NetflixApp.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-md barra mb-4">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">NetflixApp</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu"
+                        aria-expanded="false" aria-label="Abrir menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse" id="menu">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Inicio</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Movie" asp-action="Index">Películas</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="TvShow" asp-action="Index">Series</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Season" asp-action="Index">Temporadas</a></li>
+                        @if (User.EsAdministrador())
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Actividad" asp-action="Index">Actividad</a></li>
+                        }
+                    </ul>
+                    <form class="d-flex gap-2" asp-controller="Home" asp-action="Buscar" method="get" role="search">
+                        <input class="form-control form-control-sm" name="q" placeholder="Buscar en el catálogo" aria-label="Buscar en el catálogo" />
+                        <button class="btn btn-sm btn-suave">Buscar</button>
+                    </form>
+                    <div class="d-flex align-items-center gap-2 ms-md-3 mt-2 mt-md-0">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a class="nav-link" asp-controller="Cuenta" asp-action="Perfil">Mi cuenta</a>
+                            <form asp-controller="Cuenta" asp-action="Salir" method="post">
+                                <button class="btn btn-sm btn-suave">Cerrar sesión</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-sm btn-principal" asp-controller="Cuenta" asp-action="Login">Iniciar sesión</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main class="container pb-5">
+        @if (TempData["Mensaje"] is string mensaje)
+        {
+            <div class="alert alert-success" role="status">@mensaje</div>
+        }
+        @RenderBody()
+    </main>
+    <footer class="container py-4 text-secondary">NetflixApp. Examen práctico, Unidad 2.</footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

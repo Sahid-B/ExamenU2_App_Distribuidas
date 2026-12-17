@@ -1,0 +1,41 @@
+@model BusquedaViewModel
+@{
+    ViewData["Title"] = "Buscar";
+}
+
+<h1>Resultados para "@Model.Texto"</h1>
+<p class="text-secondary">Se muestran hasta 24 por sección.</p>
+
+<h2>Películas</h2>
+@if (Model.Peliculas.Any())
+{
+    <div class="cuadricula">
+        @foreach (var x in Model.Peliculas)
+        {
+            <a class="tarjeta" asp-controller="Movie" asp-action="Details" asp-route-id="@x.Id">
+                <strong>@x.Title</strong>
+            </a>
+        }
+    </div>
+}
+else
+{
+    <p class="text-secondary">Sin resultados.</p>
+}
+
+<h2>Series</h2>
+@if (Model.Series.Any())
+{
+    <div class="cuadricula">
+        @foreach (var x in Model.Series)
+        {
+            <a class="tarjeta" asp-controller="TvShow" asp-action="Details" asp-route-id="@x.Id">
+                <strong>@x.Title</strong>
+            </a>
+        }
+    </div>
+}
+else
+{
+    <p class="text-secondary">Sin resultados.</p>
+}

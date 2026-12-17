@@ -1,0 +1,26 @@
+@model NetflixApp.Models.Season
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<h1>@Model.Title</h1>
+
+<dl class="row ficha">
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.TvShowId)</dt>
+    <dd class="col-sm-8">@if (Model.TvShow != null) { <a asp-controller="TvShow" asp-action="Details" asp-route-id="@Model.TvShowId">@Model.TvShow.Title</a> } else { <text>—</text> }</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.OriginalTitle)</dt>
+    <dd class="col-sm-8">@(Model.OriginalTitle?.ToString() ?? "—")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.SeasonNumber)</dt>
+    <dd class="col-sm-8">@(Model.SeasonNumber?.ToString() ?? "—")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ReleaseDate)</dt>
+    <dd class="col-sm-8">@(Model.ReleaseDate?.ToString("dd/MM/yyyy") ?? "—")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Runtime)</dt>
+    <dd class="col-sm-8">@(Model.Runtime?.ToString() ?? "—")</dd>
+</dl>
+
+@if (User.EsAdministrador())
+{
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-suave">Editar</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Eliminar</a>
+}
+<a asp-action="Index" class="btn btn-link">Volver a temporadas</a>

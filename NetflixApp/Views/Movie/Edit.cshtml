@@ -1,0 +1,18 @@
+@model NetflixApp.Models.Movie
+@{
+    ViewData["Title"] = "Editar película";
+}
+
+<h1>Editar película</h1>
+
+<form asp-action="Edit" class="formulario">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <partial name="_Campos" />
+    <button type="submit" class="btn btn-principal">Guardar cambios</button>
+    <a asp-action="Index" class="btn btn-link">Cancelar</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

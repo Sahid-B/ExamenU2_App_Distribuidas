@@ -1,0 +1,60 @@
+@model InicioViewModel
+@{
+    ViewData["Title"] = "Inicio";
+    var numero = Model.TopPeliculas.FirstOrDefault();
+}
+
+@if (numero?.Movie != null)
+{
+    <section class="portada">
+        <p class="m-0">La película más vista de la semana</p>
+        <h1>@numero.Movie.Title</h1>
+        <p>@(numero.Views?.ToString("N0")) visualizaciones</p>
+        <a asp-controller="Movie" asp-action="Details" asp-route-id="@numero.MovieId" class="btn btn-suave">Ver detalles</a>
+    </section>
+}
+
+<h2>Top 10 de películas</h2>
+<p class="text-secondary">Semana hasta el @Model.SemanaFin?.ToString("dd/MM/yyyy")</p>
+<div class="fila">
+    @for (var i = 0; i < Model.TopPeliculas.Count; i++)
+    {
+        var v = Model.TopPeliculas[i];
+        <a class="tarjeta" asp-controller="Movie" asp-action="Details" asp-route-id="@v.MovieId">
+            <span class="puesto">@(i + 1)</span>
+            <strong>@v.Movie!.Title</strong>
+            <small>@(v.Views?.ToString("N0")) vistas</small>
+        </a>
+    }
+</div>
+
+<h2>Top 10 de series</h2>
+<div class="fila">
+    @for (var i = 0; i < Model.TopSeries.Count; i++)
+    {
+        var v = Model.TopSeries[i];
+        <a class="tarjeta" asp-controller="TvShow" asp-action="Details" asp-route-id="@v.Season.TvShowId">
+            <span class="puesto">@(i + 1)</span>
+            <strong>@v.Season!.Title</strong>
+            <small>@(v.Views?.ToString("N0")) vistas</small>
+        </a>
+    }
+</div>
+
+<h2>Estrenos recientes</h2>
+<div class="fila">
+    @foreach (var m in Model.Estrenos)
+    {
+        <a class="tarjeta" asp-controller="Movie" asp-action="Details" asp-route-id="@m.Id">
+            <strong>@m.Title</strong>
+            <small>@m.ReleaseDate?.ToString("dd/MM/yyyy")</small>
+        </a>
+    }
+</div>
+
+<h2>Catálogo</h2>
+<div class="cifras">
+    <a asp-controller="Movie" asp-action="Index"><strong>@Model.TotalPeliculas.ToString("N0")</strong><span>películas</span></a>
+    <a asp-controller="TvShow" asp-action="Index"><strong>@Model.TotalSeries.ToString("N0")</strong><span>series</span></a>
+    <a asp-controller="Season" asp-action="Index"><strong>@Model.TotalTemporadas.ToString("N0")</strong><span>temporadas</span></a>
+</div>
